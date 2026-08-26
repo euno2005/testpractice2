@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>1분 구구단 스피드 챌린지 ⚡</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@400;600;700;800;900&family=Fredoka:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- 배경 애니메이션 효과 -->
+  <div class="bg-blobs">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
+
+  <canvas id="confetti-canvas"></canvas>
+
+  <main class="app-container">
+    <!-- 헤더 상단 공통 바 -->
+    <header class="app-header">
+      <div class="logo">
+        <span class="logo-icon">⚡</span>
+        <span class="logo-text">구구단 1분 챌린지</span>
+      </div>
+      <div class="header-actions">
+        <button id="sound-toggle-btn" class="icon-btn" title="소리 켜기/끄기" aria-label="사운드 설정">
+          <span id="sound-icon">🔊</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 1. 시작 화면 -->
+    <section id="start-screen" class="screen active">
+      <div class="card hero-card">
+        <div class="badge-tag">🔥 1분 타임어택</div>
+        <h1 class="hero-title">1분 동안<br>구구단 몇 개 풀 수 있을까?</h1>
+        <p class="hero-desc">제한 시간 60초 동안 최대한 많은 구구단 문제를 맞춰보세요!<br>빠른 속도와 정확성이 생명입니다.</p>
+
+        <div class="best-score-badge">
+          <span class="trophy">🏆</span>
+          <div class="best-info">
+            <span class="label">역대 최고 기록</span>
+            <span class="score-val" id="high-score-display">0개</span>
+          </div>
+        </div>
+
+        <!-- 단수 설정 아코디언 -->
+        <div class="settings-box">
+          <div class="settings-title-row">
+            <span>🎯 출제 범위 선택</span>
+            <div class="quick-select-buttons">
+              <button type="button" class="text-btn" id="select-all-btn">전체 선택</button>
+              <button type="button" class="text-btn" id="select-basic-btn">기본(2~9단)</button>
+            </div>
+          </div>
+          <div class="dan-selector-grid" id="dan-selector">
+            <label class="dan-chip"><input type="checkbox" name="dan" value="2" checked><span>2단</span></label>
+            <label class="dan-chip"><input type="checkbox" name="dan" value="3" checked><span>3단</span></label>
+            <label class="dan-chip"><input type="checkbox" name="dan" value="4" checked><span>4단</span></label>
+            <label class="dan-chip"><input type="checkbox" name="dan" value="5" checked><span>5단</span></label>
+            <label class="dan-chip"><input type="checkbox" name="dan" value="6" checked><span>6단</span></label>
+            <label class="dan-chip"><input type="checkbox" name="dan" value="7" checked><span>7단</span></label>
+            <label class="dan-chip"><input type="checkbox" name="dan" value="8" checked><span>8단</span></label>
+            <label class="dan-chip"><input type="checkbox" name="dan" value="9" checked><span>9단</span></label>
+          </div>
+        </div>
+
+        <button id="start-btn" class="btn btn-primary btn-large glow-effect">
+          <span>도전 시작하기!</span>
+          <span class="btn-subtext">(또는 Enter / Space)</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 2. 게임 화면 -->
+    <section id="game-screen" class="screen">
+      <!-- 타이머 및 스코어 헤더 -->
+      <div class="game-stats-bar">
+        <div class="stat-pill timer-pill" id="timer-box">
+          <span class="stat-icon">⏱️</span>
+          <span class="stat-value" id="time-remaining">60.0</span>s
+        </div>
+
+        <div class="combo-indicator" id="combo-box">
+          <span id="combo-count">0</span> COMBO! 🔥
+        </div>
+
+        <div class="stat-pill score-pill">
+          <span class="stat-label">정답</span>
+          <span class="stat-value" id="current-score">0</span>
+        </div>
+      </div>
+
+      <!-- 프로그레스 바 -->
+      <div class="timer-progress-track">
+        <div class="timer-progress-fill" id="timer-progress"></div>
+      </div>
+
+      <!-- 메인 퀴즈 카드 -->
+      <div class="card quiz-card" id="quiz-card">
+        <!-- 콤보 플로팅 알림 -->
+        <div class="floating-feedback" id="floating-feedback"></div>
+
+        <div class="quiz-question-box">
+          <span class="num" id="num-a">7</span>
+          <span class="operator">×</span>
+          <span class="num" id="num-b">8</span>
+          <span class="equals">=</span>
+          <span class="question-mark">?</span>
+        </div>
+
+        <!-- 답안 입력 폼 -->
+        <form id="quiz-form" autocomplete="off" onsubmit="return false;">
+          <div class="input-wrapper">
+            <input 
+              type="text" 
+              inputmode="numeric" 
+              pattern="[0-9]*" 
+              id="answer-input" 
+              class="answer-input" 
+              placeholder="정답" 
+              autocomplete="off" 
+              autocorrect="off"
+              autocapitalize="off"
+              spellcheck="false"
+              maxlength="3"
+            >
+            <button type="submit" id="submit-btn" class="submit-btn" aria-label="정답 제출">↵</button>
+          </div>
+        </form>
+
+        <div class="quiz-controls">
+          <button type="button" id="pass-btn" class="btn btn-secondary btn-sm" title="패스 (ESC)">
+            <span>패스 (건너뛰기)</span>
+            <span class="key-hint">ESC</span>
+          </button>
+          <button type="button" id="restart-game-btn" class="btn btn-ghost btn-sm" title="처음부터 다시">
+            <span>그만하기</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 결과 화면 -->
+    <section id="result-screen" class="screen">
+      <div class="card result-card">
+        <div class="result-header">
+          <div class="result-badge" id="new-record-badge" style="display: none;">🎉 신기록 달성! 🎉</div>
+          <div class="result-grade-emoji" id="grade-emoji">🏆</div>
+          <h2 class="result-title" id="grade-title">구구단 마스터!</h2>
+          <p class="result-subtitle" id="grade-desc">빛의 속도로 구구단을 풀어내는 놀라운 순발력!</p>
+        </div>
+
+        <div class="score-highlight-circle">
+          <span class="score-num" id="final-score">0</span>
+          <span class="score-unit">개 정답</span>
+        </div>
+
+        <!-- 상세 스탯 그리드 -->
+        <div class="result-stats-grid">
+          <div class="result-stat-item">
+            <span class="stat-name">총 시도</span>
+            <span class="stat-data" id="total-attempts">0문제</span>
+          </div>
+          <div class="result-stat-item">
+            <span class="stat-name">정답률</span>
+            <span class="stat-data" id="accuracy-rate">0%</span>
+          </div>
+          <div class="result-stat-item">
+            <span class="stat-name">최대 콤보</span>
+            <span class="stat-data highlight" id="max-combo">0연속</span>
+          </div>
+          <div class="result-stat-item">
+            <span class="stat-name">문제당 속도</span>
+            <span class="stat-data" id="avg-speed">0.0초</span>
+          </div>
+        </div>
+
+        <!-- 오답 노트 영역 -->
+        <div class="mistakes-container" id="mistakes-section">
+          <h3 class="mistakes-title">📝 오답 & 패스 노트 (<span id="mistake-count">0</span>)</h3>
+          <div class="mistakes-list" id="mistakes-list">
+            <!-- 자바스크립트로 오답 항목 렌더링 -->
+          </div>
+        </div>
+
+        <!-- 버튼 그룹 -->
+        <div class="result-action-buttons">
+          <button id="retry-btn" class="btn btn-primary btn-large glow-effect">
+            <span>다시 도전하기 🔄</span>
+            <span class="btn-subtext">(Enter 또는 Space)</span>
+          </button>
+          <button id="share-btn" class="btn btn-secondary">
+            <span>기록 복사하기 📋</span>
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast">기록이 클립보드에 복사되었습니다!</div>
+
+  <script src="app.js"></script>
+</body>
+</html>
